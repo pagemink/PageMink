@@ -959,6 +959,8 @@ body.rail-open { --rail:238px; }
 .privacy .icon { color:#159367; width:22px; height:22px; }
 .privacy b,.privacy span { display:block; font-size:13px; font-weight:550; }
 .privacy span { font-size:12px; color:var(--ink-2); font-weight:400; margin-top:2px; }
+.legal { display:flex; gap:12px; margin-top:14px; padding-inline:8px; font-size:12px; }
+.rail .legal a { display:inline; min-height:0; margin:0; padding:0; font-size:12px; color:var(--ink-2); }
 .toolbar { inset:0 0 auto var(--rail); height:var(--header); padding:0 26px; border-bottom:1px solid var(--line); gap:12px; font-size:14px; color:var(--ink-2); }
 .toolbar>.icon { width:14px; }
 .toolbar strong { font-weight:530; color:var(--ink); }

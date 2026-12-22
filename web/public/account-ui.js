@@ -90,7 +90,8 @@ export function setupAccount(onChange, formatBytes) {
     countdown();
     (account.user ? $("account-close") : code.disabled ? email : code).focus();
   };
-  $("account-close").onclick = $("account-privacy").querySelector("a").onclick = () => dialog.close();
+  $("account-close").onclick = () => dialog.close();
+  for (const link of $("account-privacy").querySelectorAll("a")) link.onclick = () => dialog.close();
   dialog.onclose = () => {
     clearTimeout(timer);
     check?.abort();

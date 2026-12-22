@@ -234,3 +234,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for build instructions, test suites, and be
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Trademarks
+
+Amazon and Kindle are trademarks of Amazon.com, Inc. or its affiliates. Other product names belong to their owners. PageMink is an independent project, not affiliated with or endorsed by any of them, and it does not remove DRM. See also the [terms of use](https://pagemink.com/#/docs/terms).
