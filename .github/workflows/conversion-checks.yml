@@ -3,7 +3,7 @@ name: Conversion checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, security/harden-sign-in]
 
 permissions:
   contents: read
