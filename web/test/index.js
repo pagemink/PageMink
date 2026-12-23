@@ -123,8 +123,8 @@ test('native byte parity for every EPUB export', async () => {
   const { blob } = await convert(md, 'md', 'epub');
   const input = join(dir, 'Sample.epub');
   writeFileSync(input, new Uint8Array(await blob.arrayBuffer()));
-  execFileSync('cargo', ['build', '--locked', '--offline']);
-  const binary = join(process.env.CARGO_TARGET_DIR || 'target', 'debug', 'pagemink');
+  if (!process.env.PAGEMINK_TEST_CLI) execFileSync('cargo', ['build', '--locked', '--offline']);
+  const binary = process.env.PAGEMINK_TEST_CLI || join(process.env.CARGO_TARGET_DIR || 'target', 'debug', 'pagemink');
   const source = join(dir, 'Sample.md');
   const native = join(dir, 'native.epub');
   writeFileSync(source, md);

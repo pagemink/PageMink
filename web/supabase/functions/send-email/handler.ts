@@ -1,4 +1,4 @@
-import { rpc, setting } from "../_shared/http.ts";
+import { readText, Refusal, rpc, setting } from "../_shared/http.ts";
 
 // Auth hook "Send Email". Refuses any email that did not come through the gate.
 
@@ -29,7 +29,7 @@ function refuse(status: number, message: string): Response {
 
 export async function handler(request: Request): Promise<Response> {
   try {
-    const body = await request.text();
+    const body = await readText(request, 65536);
     if (!await verified(request, body)) return refuse(401, "Bad signature");
     const { user, email_data: data } = JSON.parse(body);
     if (!["signup", "magiclink"].includes(data.email_action_type) || !/^\d{6,10}$/.test(data.token)) {
@@ -52,6 +52,7 @@ export async function handler(request: Request): Promise<Response> {
     if (!sent.ok) throw new Error("Mail service answered " + sent.status);
     return Response.json({});
   } catch (error) {
+    if (error instanceof Refusal) return refuse(error.status, "Too long");
     console.error(error instanceof Error ? error.message : "Unknown error");
     return refuse(500, "Could not send the email");
   }

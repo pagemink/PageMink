@@ -20,8 +20,10 @@ Build the command line first, because the tests compare its output with the brow
 
 ```sh
 cargo build --release --locked
-node --test web/test/
+PAGEMINK_TEST_CLI="$PWD/target/release/pagemink" node --test web/test/index.js
 ```
+
+With Python Playwright 1.58 and its WebKit and Chromium browsers installed, run `python3 web/test/mobile.py` after building. It serves the local release on loopback. Set `PAGEMINK_TEST_URL=https://pagemink.com` to check the live site instead. The mobile profiles simulate touch and screen size. Repeat on real iOS Safari and Android Chrome before release.
 
 ## Publish
 
@@ -73,15 +75,19 @@ The limits run in the database, so changing the page does not avoid them.
 
 - **A price for each code.** The browser solves a small puzzle before an email is sent. Normal visitors wait well under a second. The puzzle gets up to 256 times harder as a sign-in looks more suspicious, and above a set score it is refused for an hour.
 - **A score.** It counts the different mailboxes that asked for a code and never used it, for the device, the browser's fingerprint, the address, the network, and the email domain. Old requests fade. Finished sign-ins count in favour, so a school that shares one address is not punished.
-- **Hard limits** for each mailbox, device, address, network, and day. `a+1@` and `a+2@` count as one mailbox. Devices that signed in before have their own share of the day's emails, so a flood of sign-ups cannot lock them out.
+- **Hard limits** for each mailbox, device, address, and network, by the hour and by the day. `a+1@` and `a+2@` count as one mailbox.
+- **A daily total** that stays below the mail plan's own limit. The default quota allows up to 95 requests per UTC day, including at most 65 from unfamiliar device and email pairs. The remaining capacity is reserved for returning pairs. Aliases share throttles but do not share sign-in credit. During the upgrade, existing users must sign in once to qualify for the reserve.
 - **The library** has limits for each person and for the whole site, measured from the stored files.
 
 A fingerprint can be faked, so it only adds to the score and never blocks anyone by itself. Fingerprints, device ids, addresses, and emails are stored here only as keyed hashes and are deleted after 30 days. Some countries ask for a privacy notice or consent before fingerprinting; check the rules where you publish.
 
-Change the limits in SQL. `burst` is the number allowed at once, and it refills over `period`, so a full day can use up to twice the daily number:
+Someone with enough addresses can still use up the emails meant for new people on a given day. The one-minute mailbox cooldown and the total daily limit still apply to returning users. The converter works independently.
+
+Change the limits in SQL. In `abuse.limits`, `burst` is the number allowed at once, and it refills over `period`. Keep `known_emails` below `daily_emails`. Set `daily_emails` a little below your mail plan's daily limit; the default suits Resend's free 100 a day, counted from midnight UTC:
 
 ```sql
-update abuse.limits set burst = 40 where kind in ('all', 'all-known-devices');
+update abuse.settings set daily_emails = 1500, known_emails = 300;
+update abuse.limits set burst = 30 where kind = 'address';
 update public.library_limits set max_bytes = 500000000, total_bytes = 50000000000;
 ```
 

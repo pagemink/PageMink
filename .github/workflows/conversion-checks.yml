@@ -37,3 +37,33 @@ jobs:
 
       - name: Test against the real Kindle samples
         run: PAGEMINK_SAMPLES="$RUNNER_TEMP/libmobi/tests/samples" cargo +stable test --locked --test kindle_samples
+
+  web:
+    name: Web release and database limits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out pagemink
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+
+      - name: Test quotas and concurrent sign-ins in disposable PostgreSQL
+        run: sh web/test/database.sh
+
+      - name: Build the release CLI and browser module
+        run: |
+          rustup target add wasm32-wasip1
+          cargo build --release --locked
+          sh web/build.sh
+
+      - name: Check web sync and native conversion parity
+        run: PAGEMINK_TEST_CLI="$PWD/target/release/pagemink" node --test web/test/index.js
+
+      - name: Smoke-test the release in mobile WebKit and Chromium profiles
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mobile"
+          . "$RUNNER_TEMP/mobile/bin/activate"
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps webkit chromium
+          python web/test/mobile.py
