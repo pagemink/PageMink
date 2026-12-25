@@ -14,14 +14,14 @@ create table if not exists public.library_books (
 );
 create index if not exists library_books_user on public.library_books (user_id, id);
 
--- The limits for each person, and for the whole site. Supabase's free plan
--- includes 1 GB of files, so raise total_bytes only with a larger plan.
+-- The limits for each person, and for the whole site. The Pro plan includes
+-- 100 GB of files, so total_bytes stays below that and nothing bills extra.
 create table if not exists public.library_limits (
   only_row boolean primary key default true check (only_row),
   max_books int not null default 200,
-  max_bytes bigint not null default 100000000,
+  max_bytes bigint not null default 20000000,
   max_added_per_day int not null default 300,
-  total_bytes bigint not null default 900000000
+  total_bytes bigint not null default 90000000000
 );
 insert into public.library_limits default values on conflict do nothing;
 alter table public.library_limits enable row level security;
@@ -74,9 +74,11 @@ begin
     into books, bytes, today from public.library_books where user_id = new.user_id;
   if today >= limits.max_added_per_day then raise exception 'too_many_uploads'; end if;
   if new.deleted_at is null and (books >= limits.max_books
-      or greatest(bytes, public.library_stored(new.user_id)) + new.size > limits.max_bytes
-      or public.library_stored(null) + new.size > limits.total_bytes) then
+      or greatest(bytes, public.library_stored(new.user_id)) + new.size > limits.max_bytes) then
     raise exception 'library_full';
+  end if;
+  if new.deleted_at is null and public.library_stored(null) + new.size > limits.total_bytes then
+    raise exception 'site_full';
   end if;
   return new;
 end $$;

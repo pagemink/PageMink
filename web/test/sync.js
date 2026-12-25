@@ -525,6 +525,7 @@ test("a crash after storage retries the file, a lost completion response skips i
 
 for (const [message, expected] of [
   ["library_full", "Your library is full. Delete some books to make room."],
+  ["site_full", "PageMink's shared storage is full. Your books stay on this device."],
   ["too_many_uploads", "Too many uploads. Sync continues later."],
 ]) {
   test(message + " keeps uploads pending while deletes and downloads continue", async t => {
