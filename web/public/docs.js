@@ -61,7 +61,7 @@ const topics = [
     ["Changes", "We may update these terms. The date above shows the latest version."]],
   ["contact", "Contact", "Get in touch",
     ["Bugs and questions", "Open an issue on GitHub. Issues are public, so do not attach private books or personal details.", "https://github.com/pagemink/PageMink/issues", "Open GitHub issues"],
-    ["Copyright or privacy requests", "Open an issue asking for a private contact and leave the details out. We will follow up.", "https://github.com/pagemink/PageMink/issues/new", "New issue"]],
+    ["Copyright, privacy and anything private", "Email hello@pagemink.com. Do not attach books.", "mailto:hello@pagemink.com", "hello@pagemink.com"]],
   ["terminal", "Command examples", "Use the command line",
     ["Convert one book", "The output extension selects the target format. Quote paths that contain spaces.", "code", 'pagemink convert "A Journey.azw3" "A Journey.epub"'],
     ["Convert EPUB to Word", "Use .docx for Word.", "code", "pagemink convert book.epub book.docx"],
