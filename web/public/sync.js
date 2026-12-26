@@ -86,6 +86,7 @@ export async function reconcile(account, db = library, signal = account.signal) 
         } catch (error) {
           if (error.status !== 400) throw error;
           if (error.code === "library_full") quota = "Your library is full. Delete some books to make room.";
+          else if (error.code === "site_full") quota = "PageMink's shared storage is full. Your books stay on this device.";
           else if (error.code === "too_many_uploads") quota = "Too many uploads. Sync continues later.";
           else throw error;
           continue;
