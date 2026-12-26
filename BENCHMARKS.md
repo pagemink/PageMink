@@ -19,6 +19,10 @@ PageMink converted all **3,000** inputs across ten routes. [Method, build, and r
 | EPUB → Kobo KEPUB | 300/300 · 300/300 | 5.02 s · 122.95 s | 24.5× | 5.8 MiB · 97.8 MiB |
 | MOBI → EPUB | 300/300 · 299/300 | 8.30 s · 190.85 s | 23.0× | 11.6 MiB · 148.1 MiB |
 
+### A whole folder at once
+
+The table above converts one book at a time. With both tools using every core, `pagemink batch` converted the 300 EPUBs to AZW3 in **0.44 s** (median of 7 runs). Calibre took **45.2 s** with 10 conversions running at once. [Method, limits, and raw results](bench/parallel-batch/)
+
 ## Earlier benchmarks (0.1.0 builds)
 
 These runs used older builds, and other work slowed the computer during some of them. The v0.2.0 table above replaces them.

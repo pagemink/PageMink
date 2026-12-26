@@ -172,6 +172,8 @@ xychart-beta horizontal
 
 <sub>\*MOBI → EPUB compares the 299 titles both tools converted; Calibre failed on Gutenberg #22167 ([log](bench/release-v0.2.0/kindle/failures/1-pg22167-images-calibre.log)). †KEPUB compares Calibre's direct Kobo transfer (its full conversion took 42.0× as long). [Raw results](bench/release-v0.2.0/).</sub>
 
+**Whole folder at once:** `pagemink batch` converted all 300 EPUBs to AZW3 in **0.44 s**. Calibre took **45.2 s** running 10 conversions at a time on the same Mac. This is faster than the table because PageMink uses every core and starts only once, while Calibre starts once per book. [Method and raw results](bench/parallel-batch/).
+
 <details>
 <summary><b>Fidelity highlights & verification</b></summary>
 <br>
