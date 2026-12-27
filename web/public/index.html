@@ -2,367 +2,287 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; worker-src 'self'; connect-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>pagemink · Convert ebooks</title>
-  <meta name="description" content="Convert ebooks locally in your browser.">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff">
+  <title>PageMink: convert ebooks without uploading them</title>
+  <meta name="description" content="PageMink turns EPUB, Kindle, Word and Markdown files into the format your reader opens. It runs in your browser, so your books stay on your device. Free and open source.">
+  <link rel="canonical" href="https://pagemink.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pagemink.com/">
+  <meta property="og:title" content="Convert ebooks without uploading them">
+  <meta property="og:description" content="Drop in a book and save it in the format your reader opens. Free, open source, and it runs on your own device.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e52f5">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="redirect.js"></script>
   <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="landing.css">
+  <script type="module" src="landing.js"></script>
 </head>
 <body>
-  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
-    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-    <symbol id="i-out" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
-    <symbol id="i-convert" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4M20 7l-4 4M4 17l4-4"/></symbol>
-    <symbol id="i-format" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
-    <symbol id="i-docs" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></symbol>
-    <symbol id="i-cli" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9-1h7"/></symbol>
-    <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM9 3v18"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="i-write" viewBox="0 0 24 24"><path d="M14 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8M17 4l3 3m-11 8 4-1L22 5l-3-3-9 9Z"/></symbol>
-    <symbol id="i-sample" viewBox="0 0 24 24"><path d="M4 5q0-2 2-2h13v15H6q-2 0-2 2zM4 20q0 2 2 2h13M9 3v9l3-2 3 2V3"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></symbol>
-  </svg>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <a class="skip" href="#tool">Skip to the converter</a>
-  <header class="shell-head">
-    <div class="rail" id="rail">
-      <p class="brand" translate="no"><svg width="32" height="26" viewBox="0 0 30 24" fill="currentColor" aria-hidden="true"><path d="M2 7 15 1l13 6-13 6zM2 12l3-1.5 10 4.6 10-4.6 3 1.5-13 6zM2 17l3-1.5 10 4.6 10-4.6 3 1.5-13 6z"/></svg>pagemink</p>
-      <nav aria-label="Main navigation">
-        <p>Workspace</p>
-        <a href="#/converter"><svg class="icon" aria-hidden="true"><use href="#i-convert"/></svg>Converter</a>
-        <a href="#/downloads"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Downloads<span id="download-count">0</span></a>
-        <a href="#/library"><svg class="icon" aria-hidden="true"><use href="#i-sample"/></svg>Library</a>
-        <a href="#/formats"><svg class="icon" aria-hidden="true"><use href="#i-format"/></svg>Formats</a>
-<p>Resources</p>
-        <a href="#/docs"><svg class="icon" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a>
-        <a href="#/cli"><svg class="icon" aria-hidden="true"><use href="#i-cli"/></svg>Command line</a>
-        <a href="#/benchmarks"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Benchmarks</a>
-
-      </nav>
-      <div class="rail-bottom">
-        <a class="repo" href="https://github.com/pagemink/PageMink" rel="noreferrer">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.46-2.31 1.2-3.13-.12-.29-.52-1.47.12-3.08 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.82 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.08.74.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.45-5.3 5.74.42.36.79 1.07.79 2.16v3.16c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
-          GitHub
-        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <div class="privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><b>Local processing</b><span>Files stay on your device</span></div></div>
-        <p class="legal"><a href="#/docs/terms">Terms</a><a href="#/docs/privacy">Privacy</a><a href="#/docs/contact">Contact</a></p>
-      </div>
-    </div>
-    <div class="toolbar">
-      <button type="button" class="icon-btn" id="menu" aria-controls="rail" aria-label="Toggle navigation"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
-      <span class="crumb">pagemink</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg><strong id="current-page">Converter</strong>
-      <div class="utilities">
-        <span class="device-dot" aria-hidden="true"></span>
-        <span class="online">On your device</span>
-        <button class="btn btn-quiet" id="account" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Sign in</span></button>
-        <button class="icon-btn" id="search" aria-label="Search documentation" title="Search documentation"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
-        <button class="icon-btn" type="button" id="theme" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
-          <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
-          <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-        </button>
-      </div>
-    </div>
+  <header class="top wrap">
+    <a class="mark" href="/" aria-label="PageMink home">
+      <svg width="30" height="24" viewBox="0 0 30 24" fill="currentColor" aria-hidden="true"><path d="M2 7 15 1l13 6-13 6zM2 12l3-1.5 10 4.6 10-4.6 3 1.5-13 6zM2 17l3-1.5 10 4.6 10-4.6 3 1.5-13 6z"/></svg>pagemink
+    </a>
+    <nav aria-label="Main">
+      <a href="/app">Full converter</a>
+      <a href="#cli">Command line</a>
+      <a href="https://github.com/pagemink/PageMink">GitHub</a>
+    </nav>
+    <a class="top-app" href="/app">Full converter</a>
   </header>
-  <main id="tool" tabindex="-1">
-    <div class="toast" id="toast" hidden>
-      <p class="toast-text" id="toast-text"></p>
-      <button type="button" class="btn btn-quiet" id="toast-undo">Undo</button>
-    </div>
 
-
-    <section class="page" data-page="converter">
-    <div class="stage">
-      <div class="intro">
-        <h1>Convert ebooks</h1>
-        <p class="lede">Convert ebooks and documents in your browser. Files stay on your device.</p>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="stage">
+        <ul class="fan" id="fan" aria-hidden="true">
+          <li class="t-epub" data-to="epub">EPUB</li>
+          <li class="t-md" data-to="md">Markdown</li>
+          <li class="t-docx" data-to="docx">Word</li>
+          <li class="t-kepub right" data-to="kepub.epub">Kobo</li>
+          <li class="t-txt right" data-to="txt">TXT</li>
+          <li class="t-azw3" data-to="azw3">Kindle</li>
+        </ul>
+        <img class="stage-photo" src="landing/hand-2400.webp" srcset="landing/hand-1400.webp 1400w, landing/hand-2400.webp 2400w" sizes="(max-width: 640px) 200vw, (max-width: 1023px) 140vw, 1500px" width="2688" height="1520" fetchpriority="high" alt="A hand holding an e-reader in front of a fan of coloured cards, one for each file type.">
+        <div class="screen" id="screen">
+          <p class="screen-book" id="screen-book">Alice’s Adventures in Wonderland</p>
+          <div class="screen-page" id="screen-page">
+            <p class="screen-title">Chapter I. Down the Rabbit-Hole</p>
+            <p>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</p>
+            <img src="landing/rabbit.webp" width="560" height="840" alt="The White Rabbit in a checked waistcoat, looking at his pocket watch.">
+            <p>So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.</p>
+            <p>There was nothing so <i>very</i> remarkable in that; nor did Alice think it so <i>very</i> much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!” (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually <i>took a watch out of its waistcoat-pocket</i>, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge.</p>
+            <p>In another moment down went Alice after it, never once considering how in the world she was to get out again.</p>
+            <p>The rabbit-hole went straight on like a tunnel for some way, and then dipped suddenly down, so suddenly that Alice had not a moment to think about stopping herself before she found herself falling down a very deep well.</p>
+            <p>Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next. First, she tried to look down and make out what she was coming to, but it was too dark to see anything; then she looked at the sides of the well, and noticed that they were filled with cupboards and book-shelves; here and there she saw maps and pictures hung upon pegs. She took down a jar from one of the shelves as she passed; it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty: she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it.</p>
+            <p>“Well!” thought Alice to herself, “after such a fall as this, I shall think nothing of tumbling down stairs! How brave they’ll all think me at home! Why, I wouldn’t say anything about it, even if I fell off the top of the house!” (Which was very likely true.)</p>
+            <p>Down, down, down. Would the fall <i>never</i> come to an end? “I wonder how many miles I’ve fallen by this time?” she said aloud. “I must be getting somewhere near the centre of the earth. Let me see: that would be four thousand miles down, I think—” (for, you see, Alice had learnt several things of this sort in her lessons in the schoolroom, and though this was not a <i>very</i> good opportunity for showing off her knowledge, as there was no one to listen to her, still it was good practice to say it over) “—yes, that’s about the right distance—but then I wonder what Latitude or Longitude I’ve got to?” (Alice had no idea what Latitude was, or Longitude either, but thought they were nice grand words to say.)</p>
+            <p>Presently she began again. “I wonder if I shall fall right <i>through</i> the earth! How funny it’ll seem to come out among the people that walk with their heads downward! The Antipathies, I think—” (she was rather glad there <i>was</i> no one listening, this time, as it didn’t sound at all the right word) “—but I shall have to ask them what the name of the country is, you know. Please, Ma’am, is this New Zealand or Australia?” (and she tried to curtsey as she spoke—fancy <i>curtseying</i> as you’re falling through the air! Do you think you could manage it?) “And what an ignorant little girl she’ll think me for asking! No, it’ll never do to ask: perhaps I shall see it written up somewhere.”</p>
+          </div>
+        </div>
+        <button class="turn" type="button" id="turn" aria-label="Turn the page" aria-controls="screen-page"></button>
       </div>
-      <noscript>Please enable JavaScript for browser conversion.</noscript>
-      <section class="drop" id="drop" aria-labelledby="drop-title">
-        <input class="sr-only" type="file" id="file-input" multiple>
+      <canvas class="light" id="light" aria-hidden="true"></canvas>
+      <button class="motion" type="button" id="motion" aria-pressed="false">Pause motion</button>
 
-        <div class="folder-art" aria-hidden="true"></div>
-        <div class="drop-text">
-          <h2 class="drop-title" id="drop-title">Drop books here</h2>
-          <p class="drop-hint">Add a whole folder or paste books with <kbd id="paste-key">Ctrl</kbd> <kbd>V</kbd></p>
-        </div>
-        <div class="drop-actions">
-          <label class="btn btn-primary drop-btn" for="file-input" id="choose-label">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">Choose books</span>
-          </label>
-          <!-- Shown by the script only where the browser can pick a folder. -->
-          <input class="sr-only" type="file" id="folder-input" webkitdirectory multiple hidden>
-          <label class="btn" for="folder-input" id="folder-label" hidden>
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M2 10h20"/></svg><span class="btn-label">Choose folder</span>
-          </label>
+      <div class="hero-copy wrap">
+        <h1 id="hero-title"><span class="nowrap">Convert ebooks</span> without uploading them.</h1>
+        <p class="lede">Pick a book and save it in the format your reader opens.</p>
 
-          <button id="more-text" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-write"/></svg>Paste text</button>
+        <div class="start" id="start">
+          <button class="btn btn-sun" type="button" data-choose>Choose a book</button>
+          <button class="btn-text" type="button" id="use-alice">Try it with Alice</button>
         </div>
-        <div class="limits">EPUB, Kindle, Word, Markdown and more <span>Up to 500 books at a time</span></div>
-      </section>
-      <section class="quick" aria-labelledby="quick-title">
-        <h2 id="quick-title">Quick actions</h2>
-        <div class="tiles">
-          <button id="write" aria-haspopup="dialog"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-write"/></svg></span><span><b>Paste text</b><small>Create an EPUB</small></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <button id="try-book" aria-haspopup="dialog"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-sample"/></svg></span><span><b>Try a sample</b><small>Explore with a short story</small></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <a href="#/formats"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-format"/></svg></span><span><b>View formats</b><small>See conversion options</small></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
-        </div>
-      </section>
-    </div>
-    <section class="queue" id="queue" aria-labelledby="queue-title" hidden>
-      <div class="bar">
-        <div class="bar-text">
-          <h2 class="bar-title" id="queue-title" tabindex="-1">Books</h2>
-          <p class="bar-count" id="queue-count"></p>
-        </div>
-        <button type="button" class="btn btn-quiet" id="clear-all">Clear all</button>
-        <div class="bar-actions">
-          <button type="button" class="btn" id="download-all" data-off inert aria-hidden="true">
-            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span class="btn-label">Download all</span>
-          </button>
-          <button type="button" class="btn btn-primary" id="convert-all" data-off inert aria-hidden="true">Convert all</button>
-        </div>
-        <div class="bulk" id="bulk" role="group" aria-label="Batch output" hidden></div>
-      </div>
-      <progress id="batch-progress" aria-label="Books converted" hidden></progress>
-      <div class="book-list">
-        <ul class="notes" id="notes" aria-label="Files that were not added"></ul>
-        <ul class="rows" id="rows"></ul>
+
+        <form class="panel" id="panel" hidden>
+          <div class="panel-file">
+            <p class="panel-name" id="book-name"></p>
+            <button class="panel-change" type="button" data-choose>Change</button>
+          </div>
+          <div class="panel-row">
+            <label for="format">Save as</label>
+            <select id="format"></select>
+            <button class="btn btn-blue" id="convert" type="submit">Convert</button>
+            <a class="btn btn-blue" id="download" href="#" download hidden>Download</a>
+          </div>
+        </form>
+        <p class="say" id="say" role="status"></p>
+        <input class="hidden" type="file" id="file" tabindex="-1" aria-label="Choose a book">
+        <noscript><p class="say">The converter needs JavaScript. The command line app below does not.</p></noscript>
       </div>
     </section>
 
+    <section class="files" id="files" aria-labelledby="files-title">
+      <div class="pin">
+        <div class="wrap head">
+          <h2 id="files-title">One book, saved five ways.</h2>
+          <p>PageMink made these from the same <cite>Alice</cite>. Download any of them and see for yourself.</p>
+        </div>
+        <ul class="cards" id="cards" aria-label="The same page in five formats">
+        <li class="card c-epub"><a href="landing/alice.epub" download>
+          <span class="page page-epub" aria-hidden="true"><b>Chapter I. Down the Rabbit-Hole</b><span>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</span><img src="landing/rabbit.webp" width="560" height="840" alt=""></span>
+          <span class="card-tag"><b>EPUB</b><span>For most readers and phones</span></span></a></li>
+        <li class="card c-kindle"><a href="landing/alice.azw3" download>
+          <span class="page page-kindle" aria-hidden="true"><b>Chapter I. Down the Rabbit-Hole</b><span>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</span><span>So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble</span></span>
+          <span class="card-tag"><b>AZW3</b><span>For Kindle</span></span></a></li>
+        <li class="card c-word"><a href="landing/alice.docx" download>
+          <span class="page page-word" aria-hidden="true"><b>Chapter I. Down the Rabbit-Hole</b><span>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</span><span>So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble</span></span>
+          <span class="card-tag"><b>DOCX</b><span>For Word and Google Docs</span></span></a></li>
+        <li class="card c-md"><a href="landing/alice-markdown.zip" download>
+          <span class="page page-md" aria-hidden="true"><span>---<br>title: "Alice’s Adventures in Wonderland"<br>author: "Lewis Carroll"<br>language: en<br>---</span><span># Alice’s Adventures in Wonderland</span><span>Lewis Carroll</span><span>## Chapter I. Down the Rabbit-Hole</span><span>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or co</span></span>
+          <span class="card-tag"><b>Markdown</b><span>For notes and editors</span></span></a></li>
+        <li class="card c-txt"><a href="landing/alice.txt" download>
+          <span class="page page-txt" aria-hidden="true"><span>Alice’s Adventures in Wonderland</span><span>Lewis Carroll</span><span>Chapter I. Down the Rabbit-Hole</span><span>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</span></span>
+          <span class="card-tag"><b>TXT</b><span>For anything at all</span></span></a></li>
+        </ul>
+        <div class="cover" id="cover" aria-hidden="true"><img src="landing/rabbit.webp" width="560" height="840" alt=""><p>Alice’s Adventures in Wonderland</p><p>Lewis Carroll</p></div>
+      </div>
+    </section>
 
-    </section>
-    <section class="page" data-page="downloads" hidden>
-      <h2>Downloads</h2>
-      <p class="lede">This tab holds your conversions until you refresh or clear the queue.</p>
-      <div class="result-tools">
-        <input type="search" id="filter" placeholder="Find a book" aria-label="Find a book">
-        <button class="btn btn-primary" id="save-all"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download all</button>
-      </div>
-      <div id="empty-downloads"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><h3>No converted books yet</h3><a class="btn" href="#/converter">Open converter</a></div>
-      <ul id="results"></ul>
-      <p hidden id="no-results">No matching books. Try a different name.</p>
-    </section>
-    <section class="page" data-page="library" hidden>
-      <h2>Library</h2>
-      <p class="lede">Turn on saving to keep new conversions in this browser.</p>
-      <div class="surface library-settings">
-        <label><input id="keep-books" type="checkbox" role="switch" autocomplete="off">Keep my books in this browser</label>
-        <span id="usage"></span>
-      </div>
-      <section class="surface library-settings" id="sync-panel" aria-labelledby="sync-title" hidden>
-        <div>
-          <h3 id="sync-title">Library sync</h3>
-          <p id="sync-detail">Sign in to sync saved books across devices.</p>
-          <p id="sync-status" role="status"></p>
+    <section class="speed" id="speed" aria-labelledby="speed-title">
+      <div class="wrap">
+        <h2 id="speed-title">300 books in 0.44 seconds.</h2>
+        <div class="lane">
+          <p class="lane-name">PageMink</p>
+          <p class="lane-time" id="pm-time">0.44 s</p>
+          <canvas id="pm-shelf" role="img" aria-label="PageMink’s shelf: all 300 books converted in 0.44 seconds."></canvas>
         </div>
-        <button class="btn" id="sync-now" hidden><svg class="icon" aria-hidden="true"><use href="#i-retry"/></svg>Sync now</button>
-        <button class="btn" id="manage-account" aria-haspopup="dialog">Sign in</button>
-      </section>
-      <p id="library-error" role="alert"></p>
-      <div class="result-tools" id="library-tools" hidden>
-        <input type="search" id="library-search" placeholder="Find a book" aria-label="Search library">
-        <button class="btn delete" id="delete-all">Delete all</button>
-      </div>
-      <p class="note" id="library-empty" role="status"></p>
-      <ul id="saved"></ul>
-    </section>
-    <section class="page" data-page="formats" hidden>
-      <h2>Supported formats</h2>
-      <p class="lede">Each file type is shown with its available outputs.</p>
-      <div class="surface">
-        <template id="marks">
-          <span class="file-mark epub" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor" stroke="none"><path d="M1 20 20 1l8 8-13 13 4 4L32 13l7 7-19 19zm10 0 9 9 10-10-1-1-10 10-8-8 11-11-2-2z" fill-rule="evenodd"/></svg></span>
-          <span class="file-mark markdown" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="1" y="7" width="38" height="26" rx="3"/><path d="M7 26V14l6 7 6-7v12m10-12v12m-5-5 5 5 5-5"/></svg></span>
-          <span class="file-mark kindle" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 5h22v25H11q-5 0-5 4V10q0-5 4-5Z"/><path d="M32 35H10q-4 0-4-3M13 5v24M19 12h8"/></svg></span>
-        </template>
-        <dl class="routes"></dl>
-        <p class="note">Markdown with images or fonts downloads as a ZIP. Extract the whole folder to keep the files together.</p>
-      </div>
-      <div class="format-notes">
-        <div class="surface"><h3>EPUB and Markdown</h3><p>Export chapters as Markdown or turn a manuscript into an EPUB with title, author and language metadata.</p><a href="#/docs/manuscripts">Manuscript guide</a></div>
-        <div class="surface"><h3>Kindle books</h3><p>Convert DRM-free Kindle books to EPUB or Markdown. Choose AZW3 or MOBI when converting EPUB for Kindle.</p><a href="#/docs/kindle">Kindle guide</a></div>
-      </div>
-      <a class="btn btn-primary" href="#/converter">Open converter</a>
-    </section>
-    <section class="page" data-page="benchmarks" hidden>
-      <h2>Benchmarks</h2>
-      <p class="lede">These tests measure the command-line program. Browser conversion times may differ.</p>
-      <div class="surface">
-      <select id="benchmark" class="output" aria-label="Benchmark route"></select>
-      <div id="comparison">
-        <div class="timing"><b>pagemink</b><progress aria-label="pagemink total seconds"></progress><span></span></div>
-        <div class="timing"><b>Calibre</b><progress aria-label="Calibre total seconds"></progress><span></span></div>
-      </div>
-      <table class="tbl tbl-num">
-            <thead>
-              <tr><th scope="col">Converter</th><th scope="col">Total</th><th scope="col">Per book</th><th scope="col">Peak memory</th></tr>
-            </thead>
-            <tbody aria-live="polite"></tbody>
-      </table>
-      <p class="note">Each route used 300 books on an Apple M4. Totals and averages include books both programs converted. Calibre converted 299 of the 300 MOBI files. Peak memory is the median.</p>
-      </div>
-    </section>
-    <section class="page ref" data-page="cli" hidden>
-      <h2>Command line</h2>
-      <p class="lede">Run pagemink from a terminal. Replace the sample paths with your own.</p>
-      <div class="surface">
-        <ul class="cmds">
-            <li>
-              <p class="cmd-what">Convert one book</p>
-              <div class="cmd">
-                <code translate="no">pagemink convert in.epub out.md</code>
-                <button type="button" class="btn btn-quiet btn-copy" data-copy="pagemink convert in.epub out.md" aria-label="Copy the convert command">
-                  <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn-label">Copy</span>
-                </button>
-              </div>
-            </li>
-            <li>
-              <p class="cmd-what">Convert EPUB to Word</p>
-              <div class="cmd">
-                <code translate="no">pagemink convert book.epub book.docx</code>
-                <button type="button" class="btn btn-quiet btn-copy" data-copy="pagemink convert book.epub book.docx" aria-label="Copy the Word command">
-                  <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn-label">Copy</span>
-                </button>
-              </div>
-            </li>
-            <li>
-              <p class="cmd-what">Convert a folder to Markdown</p>
-              <div class="cmd">
-                <code translate="no">pagemink batch ./books --to md</code>
-                <button type="button" class="btn btn-quiet btn-copy" data-copy="pagemink batch ./books --to md" aria-label="Copy the batch command">
-                  <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn-label">Copy</span>
-                </button>
-              </div>
-            </li>
-            <li>
-              <p class="cmd-what">Show a book’s details</p>
-              <div class="cmd">
-                <code translate="no">pagemink info in.epub</code>
-                <button type="button" class="btn btn-quiet btn-copy" data-copy="pagemink info in.epub" aria-label="Copy the info command">
-                  <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn-label">Copy</span>
-                </button>
-              </div>
-            </li>
-</ul>
-      </div>
-      <a href="#/docs/terminal">More command examples and flags</a>
-      <footer class="foot">
-    <div class="wrap foot-in">
-      <p><span translate="no">pagemink</span> is developed at <a href="https://github.com/pagemink/PageMink" rel="noreferrer" translate="no">github.com/pagemink/PageMink</a></p>
-      <p>MIT licence</p>
-    </div>
-  </footer>
-    </section>
-    <section class="page" data-page="docs" hidden>
-      <h2>Documentation</h2>
-      <div class="doc-layout">
-        <div class="toc">
-          <label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="doc-search" placeholder="Search docs" aria-label="Search help topics"></label>
-          <nav id="topics" aria-label="Documentation topics"></nav>
-          <select id="topic-select" aria-label="Choose topic"></select>
+        <div class="lane">
+          <p class="lane-name">Calibre</p>
+          <p class="lane-time" id="cal-time">45.2 s</p>
+          <canvas id="cal-shelf" role="img" aria-label="Calibre’s shelf: the same 300 books took 45.2 seconds."></canvas>
         </div>
-        <article class="surface" id="article" tabindex="-1"></article>
+        <div class="race-foot">
+          <button class="btn" type="button" id="run">Watch it in real time</button>
+          <p>Both command line apps turned the same 300 EPUBs into Kindle files on one Apple M4 Mac, with Calibre 9.20 running ten jobs at once. Books land at each app’s average speed. <a href="https://github.com/pagemink/PageMink/tree/main/bench/parallel-batch">See how we measured</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="kept wrap" aria-labelledby="kept-title">
+      <div class="kept-head">
+        <h2 id="kept-title">Where PageMink kept more in our tests.</h2>
+        <fieldset>
+          <legend>See the same books from</legend>
+          <label><input type="radio" name="from" value="pagemink" checked><span>PageMink</span></label>
+          <label><input type="radio" name="from" value="calibre" id="from-calibre"><span>Calibre</span></label>
+        </fieldset>
+      </div>
+      <div class="proofs">
+        <article class="proof proof-font">
+          <p class="spec" id="spec-font" aria-hidden="true">April is the cruellest month</p>
+          <p class="count"><span class="by-pm">12 of 12</span><span class="by-cal">6 of 12</span></p>
+          <h3>The book’s own fonts</h3>
+          <p>EPUB to Kindle</p>
+        </article>
+        <article class="proof proof-rtl">
+          <p class="spec" lang="he" dir="rtl" aria-hidden="true">בראשית ברא אלהים</p>
+          <p class="count"><span class="by-pm">266 of 266</span><span class="by-cal">0 of 266</span></p>
+          <h3>Right-to-left paragraphs</h3>
+          <p>EPUB to Word</p>
+        </article>
+        <article class="proof proof-voice">
+          <p class="spec" id="spec-voice" aria-hidden="true">Down, down, down. Would the fall never come to an end?</p>
+          <p class="count"><span class="by-pm">1,137 of 1,137</span><span class="by-cal">0 of 1,137</span></p>
+          <h3>Words that light up as the book is read aloud</h3>
+          <p>EPUB to Kindle and back</p>
+        </article>
+      </div>
+      <p class="kept-note">The counts come from small tests on books picked for being difficult, against Calibre 9.20. The large text shows what each loss looks like. <a href="https://github.com/pagemink/PageMink/blob/main/BENCHMARKS.md">Read every result</a></p>
+    </section>
+
+    <section class="formats" id="formats" aria-labelledby="formats-title">
+      <div class="wrap formats-in">
+        <h2 id="formats-title">What do you have?</h2>
+        <fieldset id="have">
+          <legend class="hidden">Your file</legend>
+          <label><input type="radio" name="have" value="epub" checked><span>EPUB</span></label>
+          <label><input type="radio" name="have" value="azw3"><span>Kindle</span></label>
+          <label><input type="radio" name="have" value="docx"><span>Word</span></label>
+          <label><input type="radio" name="have" value="kepub"><span>Kobo</span></label>
+          <label><input type="radio" name="have" value="md"><span>Markdown</span></label>
+          <label><input type="radio" name="have" value="html"><span>Web page</span></label>
+          <label><input type="radio" name="have" value="cbz"><span>Comic</span></label>
+          <label><input type="radio" name="have" value="fb2"><span>FB2</span></label>
+          <label><input type="radio" name="have" value="txt"><span>Plain text</span></label>
+        </fieldset>
+        <div class="become" aria-live="polite">
+          <p id="become-lead">An EPUB can become</p>
+          <ul id="become-list"><li class="t-azw3">Kindle</li><li class="t-docx">Word</li><li class="t-kepub">Kobo</li><li class="t-md">Markdown</li><li class="t-htmlz">Web page</li><li class="t-txt">Plain text</li></ul>
+          <p class="become-ext" id="become-ext">Opens .epub files.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="offline" id="offline" aria-labelledby="offline-title">
+      <canvas class="signal" id="signal" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h2 id="offline-title">Load it once, then turn off your Wi-Fi.</h2>
+        <div class="offline-side">
+          <p>The converter runs inside this page. Your book is never sent anywhere, and you can check that yourself.</p>
+          <button class="btn" type="button" id="ready">Load the converter</button>
+          <p class="offline-say" id="ready-say" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cli t-azw3" id="cli" aria-labelledby="cli-title">
+      <div class="wrap">
+        <div class="cli-head">
+          <h2 id="cli-title">Got a whole folder?</h2>
+          <p>The command line app converts every book in it at once, using all of your processor.</p>
+        </div>
+        <div class="move" id="move" aria-hidden="true">
+          <div class="folder"><b>Books</b></div>
+          <div class="folder folder-out"><b class="out">Kindle</b></div>
+        </div>
+        <fieldset class="save" id="save">
+          <legend>Save them all as</legend>
+          <label><input type="radio" name="save" value="azw3" checked><span>Kindle</span></label>
+          <label><input type="radio" name="save" value="docx"><span>Word</span></label>
+          <label><input type="radio" name="save" value="kepub"><span>Kobo</span></label>
+          <label><input type="radio" name="save" value="md"><span>Markdown</span></label>
+          <label><input type="radio" name="save" value="txt"><span>Text</span></label>
+        </fieldset>
+        <div class="term">
+          <div class="term-bar">
+            <div class="tabs" role="tablist" aria-label="Your computer">
+              <button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Mac</span></button>
+              <button role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg><span>Linux</span></button>
+              <button role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z"/></svg><span>Windows</span></button>
+            </div>
+            <button class="btn copy" type="button" id="copy">Copy commands</button>
+          </div>
+          <div class="code-page" role="tabpanel" id="p-mac" aria-labelledby="t-mac" tabindex="0">
+<p>For Macs with Apple silicon</p><pre>curl -L https://github.com/pagemink/PageMink/releases/download/v0.2.0/pagemink-0.2.0-macos-arm64.tar.gz | tar xz</pre><pre>cd pagemink-0.2.0-macos-arm64</pre><pre class="run">./pagemink batch ~/Books --to <span class="to">azw3</span> --out ~/<span class="out">Kindle</span></pre></div>
+          <div class="code-page" role="tabpanel" id="p-linux" aria-labelledby="t-linux" tabindex="0" hidden>
+<p>For 64-bit Intel and AMD</p><pre>curl -L https://github.com/pagemink/PageMink/releases/download/v0.2.0/pagemink-0.2.0-linux-x64.tar.gz | tar xz</pre><pre>cd pagemink-0.2.0-linux-x64</pre><pre class="run">./pagemink batch ~/Books --to <span class="to">azw3</span> --out ~/<span class="out">Kindle</span></pre></div>
+          <div class="code-page" role="tabpanel" id="p-win" aria-labelledby="t-win" tabindex="0" hidden>
+<p>Unzip this, then open the folder in PowerShell</p><a class="btn btn-sun" href="https://github.com/pagemink/PageMink/releases/download/v0.2.0/pagemink-0.2.0-windows-x64.zip">Download for Windows</a><pre class="run">.\pagemink.exe batch C:\Books --to <span class="to">azw3</span> --out C:\<span class="out">Kindle</span></pre></div>
+          <div class="result" id="result">
+            <pre id="lines"><span class="line"><span class="ok">ok</span>  <span class="src">Alice in Wonderland.epub -&gt; </span><span class="made">Alice in Wonderland.azw3</span> <span class="info">(1 chapter)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">King Richard II.epub -&gt; </span><span class="made">King Richard II.azw3</span> <span class="info">(5 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">The Merchant of Venice.epub -&gt; </span><span class="made">The Merchant of Venice.azw3</span> <span class="info">(8 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">The Settlers at Home.epub -&gt; </span><span class="made">The Settlers at Home.azw3</span> <span class="info">(6 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">The Poor Clare.epub -&gt; </span><span class="made">The Poor Clare.azw3</span> <span class="info">(5 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">The Two Gentlemen of Verona.epub -&gt; </span><span class="made">The Two Gentlemen of Verona.azw3</span> <span class="info">(5 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">The Coral Island.epub -&gt; </span><span class="made">The Coral Island.azw3</span> <span class="info">(11 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">Thoughts of Marcus Aurelius.epub -&gt; </span><span class="made">Thoughts of Marcus Aurelius.azw3</span> <span class="info">(19 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">The Last Days of Pompeii.epub -&gt; </span><span class="made">The Last Days of Pompeii.azw3</span> <span class="info">(22 chapters)</span></span><span class="line"><span class="ok">ok</span>  <span class="src">A Tale of Two Cities.epub -&gt; </span><span class="made">A Tale of Two Cities.azw3</span> <span class="info">(63 chapters)</span></span><span class="line sum">10 converted, 0 skipped, 0 failed in 70.70ms</span></pre>
+            <p class="tally"><b id="tally">10</b> books in <span id="tally-time">0.07</span> seconds</p>
+          </div>
+          <div class="term-foot">
+            <a class="code-all" href="https://github.com/pagemink/PageMink/releases/tag/v0.2.0"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>All downloads on GitHub</a>
+            <p>Real output from an Apple M4 Mac, shortened and slowed down so you can read it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cannot" aria-labelledby="cannot-title">
+      <div class="wrap">
+      <h2 id="cannot-title">What it can’t do.</h2>
+      <ul class="limits">
+        <li><svg viewBox="44 0 240 180" aria-hidden="true"><path class="k-word" d="M44 22h112a10 10 0 0 1 10 10v130H54a10 10 0 0 1-10-10z"/><path class="k-white" d="M54 146h112v16H54a8 8 0 0 1 0-16z"/><path class="k-line" d="M64 22v124"/><g class="rattle"><path class="k-shackle" d="M143 98V80a23 23 0 0 1 46 0v18"/><rect class="k-night" x="128" y="96" width="76" height="60" rx="10"/><circle class="k-sun" cx="166" cy="121" r="7"/><path class="k-sun" d="M163 124h6v16h-6z"/></g></svg><h3>Open protected books</h3><p>Most books bought from Amazon, Apple or Kobo are locked to their store. PageMink doesn’t remove that lock.</p></li>
+        <li><svg viewBox="24 0 240 180" aria-hidden="true"><g class="lean-l"><path class="k-web" d="M36 26h62l26 26v106H36z"/><path class="k-white" d="M98 26l26 26H98z"/><text x="46" y="140">PDF</text></g><g class="lean-r"><path class="k-kobo" d="M116 26h62l26 26v106h-88z"/><path class="k-white" d="M178 26l26 26h-26z"/><text x="127" y="140">KFX</text></g></svg><h3>Read PDF or KFX</h3><p>Neither works yet, in the browser or on the command line.</p></li>
+        <li><svg viewBox="0 0 240 180" aria-hidden="true"><g class="squash"><path class="k-kindle" d="M0 6h166a16 16 0 0 1 16 16v136a16 16 0 0 1-16 16H0v-12h162V18H0z"/><path class="k-white" d="M8 18h154v144H8a40 90 0 0 0 0-144z"/><path class="k-line" d="M12 30h150M12 40h150M12 50h150M12 60h150M12 70h150M12 80h150M12 90h150M12 100h150M12 110h150M12 120h150M12 130h150M12 140h150M12 150h150"/><path class="k-web" d="M120 162h20v30l-10-8-10 8z"/></g></svg><h3>Take files over 200 MB here</h3><p>That’s the browser limit. Bigger books need the command line app.</p></li>
+      </ul>
       </div>
     </section>
   </main>
-  <dialog id="account-dialog" aria-labelledby="account-title">
-    <div class="editor-bar">
-      <h2 id="account-title">Sign in or create an account</h2>
-      <button id="account-close" class="icon-btn" aria-label="Close account"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+
+  <footer class="foot" id="foot">
+    <svg class="stack" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 21l3-1.5 10 4.6 10-4.6 3 1.5-13 6z"/><path d="M2 14.5l3-1.5 10 4.6 10-4.6 3 1.5-13 6z"/><path d="M2 8 15 2l13 6-13 6z"/></svg>
+    <div class="wrap">
+      <p class="foot-line">Free, open source, and no account needed.</p>
+      <div class="foot-act">
+        <button class="btn btn-sun" type="button" data-choose>Choose a book</button>
+        <a href="/app">Open the full converter</a>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/pagemink/PageMink">GitHub</a>
+        <a href="/app#/docs">Documentation</a>
+        <a href="/app#/docs/privacy">Privacy</a>
+        <a href="/app#/docs/terms">Terms</a>
+        <a href="mailto:hello@pagemink.com">hello@pagemink.com</a>
+      </nav>
+      <p class="credits">Rabbit drawn by John Tenniel, 1865. Photos made with AI. Kindle is a trademark of Amazon, and PageMink isn’t connected with Amazon, Kobo or Calibre. The Apple, Windows, Linux and GitHub logos belong to their owners.</p>
     </div>
-    <form id="sign-in">
-      <p class="note note-lg">Enter the code we email you to sign in. If you’re new, this creates your account. New Library books will sync across devices.</p>
-      <label class="draft-label" for="account-email">Email</label>
-      <input id="account-email" type="email" autocomplete="email" aria-describedby="account-privacy" required>
-      <p class="note" id="account-privacy">To stop abuse, we check a <a href="#/docs/privacy">hashed fingerprint of this browser and your network address</a> when you sign in. By signing in you accept the <a href="#/docs/terms">terms of use</a>.</p>
-      <div id="code-field" hidden>
-        <label class="draft-label" for="account-code">Email code</label>
-        <input id="account-code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]+" required disabled>
-      </div>
-      <div class="editor-bar">
-        <button class="btn btn-primary" id="account-submit">Send code</button>
-        <button class="btn btn-quiet" type="button" id="resend" hidden>Resend code</button>
-      </div>
-    </form>
-    <form id="sign-out" hidden>
-      <p id="account-address"></p>
-      <p id="account-usage" role="status"></p>
-      <p class="note note-lg">Signing out keeps your books in this browser. Anyone using it can open them.</p>
-      <label><input id="remove-copies" type="checkbox" autocomplete="off"> Also remove synced books from this browser</label>
-      <div class="editor-bar">
-        <button class="btn btn-primary">Sign out</button>
-        <button class="btn delete" type="button" id="delete-account">Delete account</button>
-      </div>
-    </form>
-    <p class="note" id="account-retry" role="status"></p>
-    <p class="note note-lg" id="account-message" role="status"></p>
-  </dialog>
-  <dialog id="reader" aria-labelledby="reader-title" hidden>
-    <div class="reader-shell">
-      <div class="editor-bar">
-        <h2 id="reader-title" translate="no"></h2>
-        <button id="reader-close" class="icon-btn" type="button" aria-label="Close preview" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-      </div>
-      <div id="reader-text" tabindex="0" role="region" aria-label="Text preview" translate="no" dir="auto"></div>
-      <div class="reader-actions">
-        <button id="reader-prev" class="btn" aria-label="Previous chapter"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-        <select id="reader-jump" aria-label="Jump to chapter" hidden></select>
-        <span id="reader-location" role="status"></span>
-        <button id="reader-next" class="btn" aria-label="Next chapter"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-        <button id="reader-copy" class="btn">Copy text</button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="quality" aria-labelledby="quality-title" hidden>
-    <div class="quality-shell">
-      <div class="editor-bar">
-        <h2 id="quality-title"></h2>
-        <button id="quality-close" class="icon-btn" type="button" aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-      </div>
-      <p id="quality-status" role="status"></p>
-      <div id="quality-body" tabindex="0" role="region" aria-labelledby="quality-title"></div>
-    </div>
-  </dialog>
-
-  <dialog id="editor" aria-labelledby="editor-title" hidden>
-    <form id="draft">
-      <div class="editor-bar">
-        <h2 id="editor-title">Text to EPUB</h2>
-        <button type="button" class="icon-btn" id="close-editor" aria-label="Close editor"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-      </div>
-      <p class="note note-lg">Paste plain text or Markdown. Use # for chapter headings.</p>
-      <label class="draft-label" for="draft-title">Book title</label>
-      <input id="draft-title" placeholder="Untitled book" maxlength="150" autocomplete="off">
-      <div class="editor-bar">
-        <label class="draft-label" for="draft-text">Manuscript</label>
-        <button type="button" class="btn btn-quiet" id="sample">Try a sample</button>
-      </div>
-      <textarea id="draft-text" placeholder="Write or paste your text here…" autofocus required></textarea>
-      <div class="editor-bar">
-        <span class="note note-lg" id="words">0 words</span>
-        <button class="btn btn-primary" id="add-draft" disabled>Add to queue</button>
-      </div>
-    </form>
-  </dialog>
-
-
-  <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+  </footer>
+  <div class="dropzone" id="dropzone" hidden aria-hidden="true"><p>Drop it to open it here.</p></div>
 </body>
 </html>

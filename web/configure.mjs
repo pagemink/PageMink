@@ -23,7 +23,7 @@ if (!/^sb_publishable_[\w-]+$/.test(key)) {
   } catch { invalid(); }
 }
 
-const index = new URL("./public/index.html", import.meta.url);
+const index = new URL("./public/app.html", import.meta.url);
 const config = new URL("./public/config.js", import.meta.url);
 const html = readFileSync(index, "utf8");
 const directive = /connect-src 'self'(?: https:\/\/[^";\s]+)?(?=[";])/;

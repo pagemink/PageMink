@@ -37,10 +37,20 @@ const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 let theme;
 try { theme = localStorage.getItem("pagemink-theme"); } catch { /* Storage may be disabled. */ }
 
+/* The browser's own bar takes the colour of the page. */
+function paintBrowserBar() {
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--page").trim();
+}
+
+// Motion follows the system setting, unless the visitor pressed Play motion on the landing page.
+let motion;
+try { motion = localStorage.getItem("pagemink-motion"); } catch { /* Storage may be disabled. */ }
+document.documentElement.classList.toggle("moves", motion === "on" || !matchMedia("(prefers-reduced-motion: reduce)").matches);
+
 function applyTheme() {
   const dark = theme ? theme === "dark" : systemTheme.matches;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#101114" : "#ffffff";
+  paintBrowserBar();
   $("theme").setAttribute("aria-pressed", String(dark));
   $("theme").title = dark ? "Switch to light mode" : "Switch to dark mode";
 }
@@ -593,8 +603,9 @@ function buildRow(row) {
   const remove = el("button", { type: "button", class: "icon-btn row-rm", "aria-label": `Remove ${name}` }, icon("x"));
   remove.addEventListener("click", () => removeRows([row]));
   const root = el("li", { class: "row" }, id, controls, remove, out, opts);
-  root.prepend(fileMark(row.kind));
-  row.ui = { root, id, target, action, opts, out, remove, targetKey: "", inputs: [], details: null };
+  const mark = fileMark(row.kind);
+  root.prepend(mark);
+  row.ui = { root, mark, id, target, action, opts, out, remove, targetKey: "", inputs: [], details: null };
   if (editable.has(canonical(row.kind))) buildOptions(row);
 }
 
@@ -648,6 +659,7 @@ function renderRow(row) {
   const busy = row.status === "queued" || row.status === "converting";
 
   ui.root.dataset.status = row.status;
+  paintRow(row);
   ui.root.setAttribute("aria-busy", String(row.status === "info" || busy));
   ui.remove.setAttribute("aria-label", busy ? `Cancel and remove ${row.file.name}` : `Remove ${row.file.name}`);
 
@@ -663,6 +675,18 @@ function renderRow(row) {
     const next = ui.action.querySelector("button:not(:disabled), a[href]") ?? ui.out.querySelector("button, a[href]");
     (next ?? ui.remove).focus();
   }
+}
+
+/* A row wears the colour of the format it is headed for, and its sheet turns over once it gets there. */
+function paintRow(row) {
+  const { root, mark } = row.ui;
+  root.className = "row " + (row.target ? tint(row.target) : "");
+  const shown = row.status === "done" ? row.target : row.kind;
+  if (mark.dataset.ext === shown) return;
+  const next = fileMark(shown);
+  if (row.status === "done") next.classList.add("is-turned");
+  mark.replaceWith(next);
+  row.ui.mark = next;
 }
 
 function renderIdentity(row) {
@@ -787,6 +811,7 @@ function renderTarget(row, busy) {
 function setTarget(row, t) {
   if (row.target === t) return;
   row.target = t;
+  paintRow(row);
   syncTarget(row.ui.target, t);
   if (row.status === "done" || (row.status === "failed" && row.error?.phase === "convert")) {
     dropResult(row);
@@ -1410,7 +1435,7 @@ window.addEventListener("beforeunload", (event) => {
 
 // Hash navigation keeps File objects and download URLs alive in the current tab.
 const pages = new Map(Array.from(document.querySelectorAll("[data-page]"), page => [page.dataset.page, page]));
-const mobile = matchMedia("(max-width: 760px), (max-height: 540px)");
+const mobile = matchMedia("(max-width: 1319px)");
 let currentPage;
 let focusSearch = false;
 
@@ -1443,19 +1468,15 @@ document.addEventListener("click", event => {
 });
 
 // The same format list drives the picker, the queue and the reference page.
+const tint = ext => "t-" + canonical(ext).split(".")[0];
 function fileMark(ext) {
-  const format = canonical(ext);
-  const type = ["epub", "kepub.epub"].includes(format) ? "epub"
-    : ["azw", "prc", "azw3", "mobi"].includes(format) ? "kindle" : "markdown";
-  const mark = $("marks").content.querySelector("." + type).cloneNode(true);
-  if (type === "markdown" && format !== "md") mark.replaceChildren(icon("docs"));
-  return mark;
+  return el("span", { class: "file-mark " + tint(ext), "data-ext": ext, "aria-hidden": "true", text: canonical(ext).split(".")[0] });
 }
 
 const routes = document.querySelector(".routes");
 for (const ext of extensions.filter(key => canonical(key) === key)) {
   const inputs = extensions.filter(key => canonical(key) === ext);
-  const outputs = formats[ext].map(key => labels[key]).join(", ");
+  const outputs = el("ul", null, ...formats[ext].map(key => el("li", { class: tint(key), text: labels[key] })));
   routes.append(el("div", null,
     el("dt", null, fileMark(ext), el("span", null, labels[ext],
       el("small", { text: inputs.map(key => "." + key).join(", ") }))),
@@ -1607,12 +1628,14 @@ function route(initial = false) {
   const [, key, slug] = location.hash.split("/");
   currentPage = pages.has(key) ? key : "converter";
   for (const [id, page] of pages) page.hidden = id !== currentPage;
+  document.documentElement.dataset.at = currentPage;
+  paintBrowserBar();
   for (const link of $("rail").querySelectorAll("nav a")) {
     if (link.hash === "#/" + currentPage) {
       link.setAttribute("aria-current","page");
       const name = link.childNodes[1].textContent.trim();
       $("current-page").textContent = name;
-      document.title = name + " · pagemink";
+      document.title = name + " | PageMink";
     } else link.removeAttribute("aria-current");
   }
   if (currentPage === "docs") showDocs(slug);
@@ -1620,11 +1643,10 @@ function route(initial = false) {
     refreshLibrary();
     if (!initial) account?.sync();
   }
-  pages.get(currentPage).scrollTop = 0;
   if (currentPage === "downloads") renderResults();
   else $("results").replaceChildren();
   if (mobile.matches) rail(false);
-  $("tool").scrollTop = 0;
+  if (!initial) scrollTo(0, 0);
   // The browser moves focus for the native skip link before hashchange fires.
   if (!initial && location.hash !== "#tool") $("tool").focus({ preventScroll: true });
   if (focusSearch) {
@@ -1667,6 +1689,7 @@ const benchmark = $("benchmark");
 for (const [route] of benchmarks) benchmark.add(new Option(route));
 function compare() {
   const [route, count, first, second, ratio, memoryA, memoryB] = benchmarks[benchmark.selectedIndex];
+  $("ratio").firstElementChild.textContent = ratio.toFixed(0) + "×";
   const body = document.querySelector(".tbl-num tbody");
   body.replaceChildren(el("tr", { class: "grp" },
     el("th", { colSpan: 4, scope: "rowgroup" }, route + ", " + count + " books ",

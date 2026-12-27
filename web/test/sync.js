@@ -375,25 +375,25 @@ test("configure validates before writing and replaces the CSP origin", t => {
   const dir = mkdtempSync(join(tmpdir(), "pagemink-config-"));
   t.after(() => rmSync(dir, { recursive: true }));
   mkdirSync(join(dir, "public"));
-  for (const file of ["configure.mjs", "public/index.html", "public/config.js"]) {
+  for (const file of ["configure.mjs", "public/app.html", "public/config.js"]) {
     writeFileSync(join(dir, file), readFileSync(new URL("../" + file, import.meta.url)));
   }
   const run = (url, key) => spawnSync(process.execPath, [join(dir, "configure.mjs"), url, key]).status;
   const jwt = role => "header." + Buffer.from(JSON.stringify({ role })).toString("base64url") + ".sig";
   const read = file => readFileSync(join(dir, "public", file), "utf8");
-  const before = read("index.html");
+  const before = read("app.html");
   for (const url of ["http://a.invalid", "https://a.invalid/path", "https://user@a.invalid", "https://a.invalid;test", "bad"]) {
     assert.notEqual(run(url, config.supabaseKey), 0);
   }
   for (const key of ["", "sb_secret_abc", jwt("service_role"), "malformed"]) {
     assert.notEqual(run(config.supabaseUrl, key), 0);
   }
-  assert.equal(read("index.html"), before);
+  assert.equal(read("app.html"), before);
   assert.equal(run(config.supabaseUrl, jwt("anon")), 0);
-  assert.ok(read("index.html").includes(config.supabaseUrl));
+  assert.ok(read("app.html").includes(config.supabaseUrl));
   assert.equal(run("https://new.invalid/", config.supabaseKey), 0);
-  assert.ok(!read("index.html").includes(config.supabaseUrl));
-  assert.ok(read("index.html").includes("connect-src 'self' https://new.invalid\""));
+  assert.ok(!read("app.html").includes(config.supabaseUrl));
+  assert.ok(read("app.html").includes("connect-src 'self' https://new.invalid\""));
   assert.ok(read("config.js").includes(config.supabaseKey));
 });
 

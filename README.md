@@ -30,7 +30,7 @@
 ## Highlights
 
 - **Fast and lightweight:** On a 300-book Project Gutenberg corpus, PageMink runs **23× to 59× faster** than Calibre 9.20.0 with median peak RSS **under 12 MiB** (vs. 98–175 MiB).
-- **Validated fidelity:** Zero EPUBCheck 5.4.0 errors or warnings across all 600 Kindle-to-EPUB outputs in the release audit; preserves print-page maps, MathML, ruby, RTL/vertical text, embedded fonts, and synchronized narration where Calibre drops them.
+- **Validated fidelity:** Zero EPUBCheck 5.4.0 errors or warnings across all 600 Kindle-to-EPUB outputs in the release audit; preserves print-page maps, MathML, ruby, RTL/vertical text, embedded fonts, and synchronized narration on tested routes where Calibre 9.20.0 did not. Results vary by route.
 - **In the browser too:** The [web app](web/README.md) runs the same converter in a browser tab. Books are not uploaded and no account is needed.
 - **Local by default:** Runs entirely on your machine as a single native binary with no runtime dependencies.
 - **Nothing lost quietly:** `--report` counts what a conversion kept and names what it lost. `pagemink check` finds missing pictures, broken links, and damaged files in an EPUB.
@@ -239,4 +239,4 @@ MIT — see [LICENSE](LICENSE).
 
 ## Trademarks
 
-Amazon and Kindle are trademarks of Amazon.com, Inc. or its affiliates. Other product names belong to their owners. PageMink is an independent project, not affiliated with or endorsed by any of them, and it does not remove DRM. See also the [terms of use](https://pagemink.com/#/docs/terms).
+Amazon and Kindle are trademarks of Amazon.com, Inc. or its affiliates. Other product names belong to their owners. PageMink is an independent project, not affiliated with or endorsed by any of them, and it does not remove DRM. See also the [terms of use](https://pagemink.com/app#/docs/terms).
