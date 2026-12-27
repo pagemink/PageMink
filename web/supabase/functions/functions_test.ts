@@ -100,6 +100,7 @@ Deno.test("no email without a permit, a valid signature, or for other purposes",
     equal((await sendEmail(await hook(email, { body: JSON.stringify(email).replace("a@", "b@") }))).status, 401);
     equal((await sendEmail(await hook(email, { time: 1000 }))).status, 401);
     equal((await sendEmail(new Request("https://project.test/", { method: "POST", body: "{}" }))).status, 401);
+    equal((await sendEmail(new Request("https://project.test/", { method: "POST", body: "x".repeat(70000) }))).status, 400);
     equal((await sendEmail(await hook({ ...email, email_data: { token: "12345678", email_action_type: "recovery" } }))).status, 403);
     equal(calls.length, 1);
   }));

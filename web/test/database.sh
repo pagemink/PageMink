@@ -25,4 +25,21 @@ for n in 1 2 3 4 5 6 7 8 9 10; do
 done
 wait
 test "$(run -At -c 'select count(*) from public.library_books')" = 3 || { echo "parallel inserts passed the limit"; exit 1; }
+# Nor may parallel sign-ins pass the day's emails together.
+run -o /dev/null -c "select test.reset()" -c "update abuse.settings set daily_emails = 3, known_emails = 0" \
+  -c "create trigger slow before insert on abuse.attempts for each row execute function test.pause()"
+for n in 1 2 3 4 5 6 7 8; do
+  run -c "select test.start('198.18.$n.1', test.dev($n), test.tr($n), 'p$n@site.org')" >/dev/null 2>&1 &
+done
+wait
+test "$(run -At -c 'select count(*) from abuse.attempts')" = 3 || { echo "parallel sign-ins passed the day's emails"; exit 1; }
+# Nor may parallel uploads pass one person's storage together.
+run -o /dev/null -c "truncate public.library_books; delete from storage.objects" -c "update public.library_limits set max_books = 50, max_bytes = 1000" \
+  -c "insert into public.library_books (id, user_id, name, format, size) select ('aaaaaaaa-0000-4000-8000-00000000000' || n)::uuid, '11111111-1111-4111-8111-111111111111', 'a', 'epub', 100 from generate_series(1, 8) n" \
+  -c "update public.library_limits set max_bytes = 300" -c "create trigger slow before insert on storage.objects for each row execute function test.pause()"
+for n in 1 2 3 4 5 6 7 8; do
+  run -c "set role service_role" -c "insert into storage.objects (bucket_id, name, metadata) values ('library', '11111111-1111-4111-8111-111111111111/aaaaaaaa-0000-4000-8000-00000000000$n', '{\"size\": 100}')" >/dev/null 2>&1 &
+done
+wait
+test "$(run -At -c 'select count(*) from storage.objects')" = 3 || { echo "parallel uploads passed the limit"; exit 1; }
 echo "database tests passed"

@@ -74,7 +74,7 @@ async function processBook({ module, file, name, from, options, check }) {
 self.onmessage = async ({ data }) => {
   try {
     self.postMessage(await processBook(data));
-  } catch {
-    self.postMessage({ error: 'crashed' });
+  } catch (error) {
+    self.postMessage({ error: error === 'too-much' ? error : 'crashed' });
   }
 };

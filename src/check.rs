@@ -278,7 +278,7 @@ impl Checker {
     fn package(&mut self) -> Option<(String, String)> {
         if self.names.contains("META-INF/encryption.xml") {
             let text = self.text("META-INF/encryption.xml")?;
-            if text.contains("xmlenc#aes") {
+            if crate::epub::is_protected(&text) {
                 self.error("drm", "", "is DRM-protected, so its contents cannot be checked");
                 return None;
             }

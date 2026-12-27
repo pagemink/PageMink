@@ -1,4 +1,5 @@
 /target
 __pycache__/
 /web/public/pagemink.wasm
+/web/public/licenses.txt
 /web/supabase/.temp/

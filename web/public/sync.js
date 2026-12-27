@@ -2,7 +2,7 @@ import * as library from "./library.js";
 
 const table = "/rest/v1/library_books";
 const storage = "/storage/v1/object";
-const limit = 50 * 1024 ** 2;
+const limit = 20e6;
 
 function row(book) {
   const { remoteId, owner, name, title, author, format, size, date } = book;
@@ -113,7 +113,7 @@ export async function reconcile(account, db = library, signal = account.signal) 
     await db.downloaded({ owner, remoteId: id, name, title, author, format, size,
       date: Date.parse(created_at) }, blob, signal);
   }
-  return quota || (tooLarge && "Books over 50 MB stay in this browser.");
+  return quota || (tooLarge && "Books over 20 MB stay in this browser.");
 }
 
 async function fallbackLock(db, signal, pass) {

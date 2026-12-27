@@ -2,6 +2,8 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const BADF = 8, EXIST = 20, INVAL = 28, ISDIR = 31, NOENT = 44, NOTDIR = 54, NOTEMPTY = 55;
 const DIR = 3, FILE = 4;
+// All files one conversion may write. A small archive can unpack to far more than it looks.
+const MAX_WRITTEN = 1024 ** 3;
 const parent = path => path.slice(0, path.lastIndexOf('/')) || '/';
 
 export function run(module, args, input, data) {
@@ -10,7 +12,7 @@ export function run(module, args, input, data) {
   const nodes = new Map(['/', '/in', '/out', '/tmp'].map(path => [path, { type: DIR, path }]));
   nodes.set(input, { type: FILE, bytes: data, size: data.length });
   const fds = new Map([[3, { node: nodes.get('/') }]]);
-  let next = 4, memory, stdout = '', stderr = '';
+  let next = 4, written = 0, memory, stdout = '', stderr = '';
   const view = () => new DataView(memory.buffer);
   const bytes = (p, n) => new Uint8Array(memory.buffer, p, n);
   const put = (p, n) => view().setUint32(p, n, true);
@@ -67,6 +69,7 @@ export function run(module, args, input, data) {
         const { node, pos } = handle;
         if (write) {
           const end = pos + n;
+          if ((written += n) > MAX_WRITTEN) throw 'too-much';
           if (end > node.bytes.length) {
             const larger = new Uint8Array(Math.max(end, node.bytes.length * 2, 4096));
             larger.set(node.bytes);

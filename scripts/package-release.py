@@ -60,6 +60,7 @@ def main():
         bundle.mkdir()
         shutil.copy2(args.binary_dir / binary, bundle)
         shutil.copy2(ROOT / "LICENSE", bundle)
+        shutil.copy2(ROOT / "THIRD-PARTY-LICENSES.txt", bundle)
         shutil.copy2(ROOT / "README.md", bundle)
 
         candidate = scratch / (name + suffix)

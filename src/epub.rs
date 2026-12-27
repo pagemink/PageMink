@@ -212,6 +212,27 @@ fn write_credits(out: &mut String, key: &str, names: &[String]) {
     }
 }
 
+/// Whether `META-INF/encryption.xml` names anything but the two standard font
+/// obfuscations. Those hide no text and need no key. Everything else counts as DRM,
+/// and so does a file that cannot be read.
+pub(crate) fn is_protected(encryption: &str) -> bool {
+    let Ok(doc) = parse_xml(encryption) else {
+        return true;
+    };
+    doc.descendants()
+        .filter(|n| n.tag_name().name() == "EncryptedData")
+        .any(|item| {
+            let algorithm = item
+                .children()
+                .find(|n| n.tag_name().name() == "EncryptionMethod")
+                .and_then(|n| n.attribute("Algorithm"));
+            !matches!(
+                algorithm,
+                Some("http://www.idpf.org/2008/embedding" | "http://ns.adobe.com/pdf/enc#RC")
+            )
+        })
+}
+
 impl Book {
     pub fn open(path: &Path) -> Result<Book> {
         let file =
@@ -224,7 +245,7 @@ impl Book {
         })?;
 
         let encryption = read_text(&mut archive, "META-INF/encryption.xml").ok();
-        if encryption.as_deref().is_some_and(|xml| xml.contains("xmlenc#aes")) {
+        if encryption.as_deref().is_some_and(is_protected) {
             bail!(
                 "{} is DRM-protected; pagemink does not remove DRM",
                 path.display()
@@ -923,7 +944,22 @@ fn body_of(html: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::sanitize_export_name;
+    use super::{is_protected, sanitize_export_name};
+
+    #[test]
+    fn only_font_obfuscation_is_not_drm() {
+        let file = |algorithm: &str| {
+            format!(r#"<encryption xmlns:e="http://www.w3.org/2001/04/xmlenc#"><e:EncryptedData>{algorithm}</e:EncryptedData></encryption>"#)
+        };
+        let method = |name: &str| file(&format!(r#"<e:EncryptionMethod Algorithm="{name}"/>"#));
+        assert!(!is_protected(&method("http://www.idpf.org/2008/embedding")));
+        assert!(!is_protected(&method("http://ns.adobe.com/pdf/enc#RC")));
+        assert!(!is_protected("<encryption/>"));
+        assert!(is_protected(&method("http://www.w3.org/2001/04/xmlenc#aes128-cbc")));
+        assert!(is_protected(&method("http://itunes.apple.com/dataenc")));
+        assert!(is_protected(&file("")));
+        assert!(is_protected("<EncryptedData"));
+    }
 
     #[test]
     fn sanitize_export_name_blocks_windows_and_unix_traversal() {

@@ -355,23 +355,10 @@ pub(crate) fn export(input: &Path, output: &Path) -> Result<String> {
     {
         let bytes = book.read_bytes_limited("META-INF/encryption.xml", METADATA_LIMIT)?;
         let text = crate::plain::decode(&bytes)?;
-        let encryption = parse_xml(&text).context("invalid EPUB encryption metadata")?;
-        for item in encryption
-            .descendants()
-            .filter(|n| n.tag_name().name() == "EncryptedData")
-        {
-            let algorithm = item
-                .children()
-                .find(|n| n.tag_name().name() == "EncryptionMethod")
-                .and_then(|n| n.attribute("Algorithm"));
-            ensure!(
-                matches!(
-                    algorithm,
-                    Some("http://www.idpf.org/2008/embedding" | "http://ns.adobe.com/pdf/enc#RC")
-                ),
-                "EPUB contains DRM-protected content"
-            );
-        }
+        ensure!(
+            !crate::epub::is_protected(&text),
+            "EPUB contains DRM-protected content"
+        );
     }
     ensure!(
         book.archive

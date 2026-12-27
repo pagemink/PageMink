@@ -12,7 +12,7 @@ sh web/build.sh
 python3 -m http.server 8000 --directory web/public
 ```
 
-Open <http://localhost:8000>. Run `sh web/build.sh` again after changing the Rust code.
+Open <http://localhost:8000> for the landing page and <http://localhost:8000/app.html> for the converter (`/app` on a host that drops `.html`). Run `sh web/build.sh` again after changing the Rust code.
 
 ## Test
 
@@ -73,19 +73,24 @@ The limits run in the database, so changing the page does not avoid them.
 
 - **A price for each code.** The browser solves a small puzzle before an email is sent. Normal visitors wait well under a second. The puzzle gets up to 256 times harder as a sign-in looks more suspicious, and above a set score it is refused for an hour.
 - **A score.** It counts the different mailboxes that asked for a code and never used it, for the device, the browser's fingerprint, the address, the network, and the email domain. Old requests fade. Finished sign-ins count in favour, so a school that shares one address is not punished.
-- **Hard limits** for each mailbox, device, address, network, and day. `a+1@` and `a+2@` count as one mailbox. Devices that signed in before have their own share of the day's emails, so a flood of sign-ups cannot lock them out.
-- **The library** has limits for each person and for the whole site, measured from the stored files.
+- **Hard limits** for each mailbox, device, address, and network, by the hour and by the day. `a+1@` and `a+2@` count as one mailbox.
+- **A daily total** that stays below the mail plan's own limit. The last 30 emails of the day are kept for people who return to a mailbox on a device that signed in to it before, so a flood of sign-ups does not reach them. They have daily limits for each address and network as well.
+- **No passwords.** People sign in with emailed codes only. Accounts that never finish signing in are deleted after 7 days.
+- **The library** has limits for each person and for the whole site, for files stored and for bytes downloaded in a day. The database checks every stored file, however it was sent: it must match a book that was added first, byte for byte in size. Files cannot be turned into links that work without signing in, so nobody can use a library to hand out books.
 
 A fingerprint can be faked, so it only adds to the score and never blocks anyone by itself. Fingerprints, device ids, addresses, and emails are stored here only as keyed hashes and are deleted after 30 days. Some countries ask for a privacy notice or consent before fingerprinting; check the rules where you publish.
 
-Change the limits in SQL. `burst` is the number allowed at once, and it refills over `period`, so a full day can use up to twice the daily number:
+Someone with enough networks can still use up a day's emails. The converter is not affected.
+
+Change the limits in SQL. In `abuse.limits`, `burst` is the number allowed at once, and it refills over `period`. Set `daily_emails` a little below your mail plan's daily limit; the default suits Resend's free 100 a day, counted from midnight UTC:
 
 ```sql
-update abuse.limits set burst = 40 where kind in ('all', 'all-known-devices');
+update abuse.settings set daily_emails = 1500, known_emails = 300;
+update abuse.limits set burst = 30 where kind = 'address';
 update public.library_limits set max_bytes = 500000000, total_bytes = 50000000000;
 ```
 
-Books over 50 MB stay in the browser.
+Books over 20 MB stay in the browser.
 
 ### Test the server side
 

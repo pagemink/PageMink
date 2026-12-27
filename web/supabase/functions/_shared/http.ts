@@ -34,8 +34,8 @@ export async function rpc<T>(name: string, body: unknown): Promise<T> {
   return await response.json();
 }
 
-/** Read a small JSON object. */
-export async function readBody(request: Request, limit = 4096): Promise<Record<string, unknown>> {
+/** Read a small body, and stop as soon as it is too long. */
+export async function readText(request: Request, limit: number): Promise<string> {
   const reader = request.body?.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -49,8 +49,14 @@ export async function readBody(request: Request, limit = 4096): Promise<Record<s
     }
     chunks.push(value);
   }
+  return await new Blob(chunks as BlobPart[]).text();
+}
+
+/** Read a small JSON object. */
+export async function readBody(request: Request, limit = 4096): Promise<Record<string, unknown>> {
+  const text = await readText(request, limit);
   try {
-    const value = JSON.parse(new TextDecoder().decode(await new Blob(chunks as BlobPart[]).arrayBuffer()));
+    const value = JSON.parse(text);
     if (value && typeof value === "object" && !Array.isArray(value)) return value;
   } catch { /* Answered below. */ }
   throw new Refusal(400, "invalid");

@@ -22,6 +22,8 @@ const messages = {
   damaged: 'PageMink could not read this book. Check the file format or try another copy.',
   'too-large': 'Please choose a file no larger than 200 MiB.',
   aborted: 'Conversion cancelled.',
+  timeout: 'This book took longer than two minutes, so PageMink stopped. Try the command line for very large books.',
+  'too-much': 'This book unpacks to more than 1 GB, so PageMink stopped.',
   crashed: 'The converter stopped unexpectedly. Please try again.',
 };
 
@@ -32,6 +34,9 @@ export class ConversionError extends Error {
     this.code = code;
   }
 }
+
+// A damaged or hostile book must not run for ever. A 190 MB book takes about 6 seconds.
+const TIME_LIMIT = 120_000;
 
 let compiled;
 function load() {
@@ -87,10 +92,11 @@ export class Engine {
       let worker;
       const finish = (code, result) => {
         if (!this.#jobs.delete(job)) return;
+        clearTimeout(job.timer);
         signal?.removeEventListener('abort', job.abort);
         if (worker) {
           worker.onmessage = worker.onerror = worker.onmessageerror = null;
-          if (code === 'aborted' || code === 'crashed') worker.terminate();
+          if (['aborted', 'crashed', 'timeout', 'too-much'].includes(code)) worker.terminate();
           else this.#idle.push(worker);
         }
         if (job.started) this.#active--;
@@ -109,6 +115,7 @@ export class Engine {
             worker = this.#idle.pop() ?? new Worker(new URL('./engine-worker.js', import.meta.url), { type: 'module' });
             worker.onmessage = ({ data }) => finish(data.error, data.result);
             worker.onerror = worker.onmessageerror = () => finish('crashed');
+            job.timer = setTimeout(() => finish('timeout'), TIME_LIMIT);
             worker.postMessage({ module, file, name: file.name, from, options, check });
           } catch {
             finish('crashed');
