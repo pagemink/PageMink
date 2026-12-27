@@ -30,6 +30,8 @@ Build, then upload `web/public/` to any static host over HTTPS. Two settings mat
 - Serve `pagemink.wasm` as `application/wasm`.
 - Compress it. It is about 8.7 MB, or 2.1 MB with Brotli.
 
+`web/public/count.js` counts page opens and visits with a conversion on pagemink.com only. It sends nothing from other addresses, so your copy has no counter.
+
 `web/public/pagemink.wasm` is not in Git, so build it before each upload.
 
 ## Optional sign-in

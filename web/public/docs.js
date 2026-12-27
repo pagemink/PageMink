@@ -44,6 +44,7 @@ const topics = [
       ["Services we use", "Cloudflare serves this site, Supabase stores accounts and synced books in the EU (Ireland), and Resend sends sign-in emails. We do not sell your data or show ads."],
       ["Deleting your data", "Choose Account, then Delete account, to remove your account and synced books. Copies kept in this browser stay until you delete them here."],
       ["Your choices", "You can ask to see, correct, delete, limit or move your data, or object to how we use it. Email hello@pagemink.com. You can also complain to your data protection authority."]] : []),
+    ["Visitor numbers", "On pagemink.com we count how often the pages are opened, and in how many visits a book was converted. These are daily totals. They hold no name, network address, book or ID, and nothing is saved in your browser for them. If your browser asks not to be tracked, it sends nothing. Cloudflare delivers this site, so it handles your network address. It shows us visitor totals and the addresses it blocked for abuse."],
     ["This tab", "Refreshing clears drafts, the queue and Downloads. Your theme and Library setting are saved in this browser."],
     ["Saved books", "Turn on Keep my books in this browser in Library to save new conversions. Turning it off leaves saved books in place.", "#/library", "Open Library"]],
   ["library", "Library", "Keep converted books",

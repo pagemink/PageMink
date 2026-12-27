@@ -1,6 +1,7 @@
 import runs from "./landing-runs.js";
 import { Engine, detect, formats } from "./engine.js";
 import { startEffects } from "./landing-effects.js";
+import { count } from "./count.js";
 
 const $ = id => document.getElementById(id);
 const still = { matches: !document.documentElement.classList.contains("moves") };
@@ -170,6 +171,7 @@ panel.addEventListener("submit", async event => {
     save.hidden = false;
     save.focus();
     const ms = Math.max(1, Math.round(result.milliseconds));
+    count("converted");
     say.textContent = "Converted in " + (ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(1) + " seconds") + ". Your book stayed on this device.";
   } catch (error) {
     say.textContent = error.message;
@@ -323,3 +325,5 @@ $("save").addEventListener("change", event => {
     timer = setTimeout(() => { copy.textContent = label; }, 1800);
   });
 }
+
+count("home");

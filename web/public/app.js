@@ -5,6 +5,7 @@ import { showCheck, showReport } from "./quality.js";
 import { setupAccount } from "./account-ui.js";
 import * as library from "./library.js";
 import { Engine, detect, formats } from "./engine.js";
+import { count } from "./count.js";
 
 const engine = new Engine();
 window.addEventListener("pagehide", event => {
@@ -567,6 +568,7 @@ async function convert(row) {
       summary: tidySummary(summary || ""), ms: milliseconds, isZip: zipped, downloaded: false, options,
     };
     row.status = "done";
+    count("converted");
     announce(`Converted ${row.file.name} to ${name} in ${formatMs(milliseconds)}.`);
     if (keepBooks.checked) saveBook(row, options);
   } catch (err) {
@@ -1711,3 +1713,5 @@ function compare() {
 }
 benchmark.onchange = compare;
 compare();
+
+count("app");
